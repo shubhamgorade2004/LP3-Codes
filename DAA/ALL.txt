@@ -1,0 +1,728 @@
+#java
+
+#Fibonacci 
+import java.util.Scanner;
+
+public class Fibonacci {
+    static int fib(int n) {
+        if (n == 0)
+            return 0;
+        if (n == 1)
+            return 1;
+        return fib(n - 1) + fib(n - 2);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the number of Fibonacci elements: ");
+        int num = sc.nextInt();
+        
+        for (int i = 0; i < num; i++) {
+            System.out.print(fib(i) + " ");
+        }
+        sc.close();
+    }
+}
+
+
+
+
+#Fibonacci_loop
+import java.util.Scanner;
+
+public class fibonon_recursive {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the number of elements: ");
+        int num = sc.nextInt();
+
+        if (num <= 0) {
+            sc.close();
+            return;
+        }
+
+        int a = 0, b = 1;
+        for (int i = 0; i < num; i++) {
+            System.out.print(a + " ");
+            int next = a + b;
+            a = b;
+            b = next;
+        }
+
+        sc.close();
+    }
+}
+
+
+
+
+#Huffman Encoding
+import java.util.*;
+
+class Node {
+    char ch;
+    int freq;
+    Node left, right;
+
+    Node(char ch, int freq) {
+        this.ch = ch;
+        this.freq = freq;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+class Compare implements Comparator<Node> {
+    public int compare(Node l, Node r) {
+        return l.freq - r.freq; // Min-heap based on frequency
+    }
+}
+
+public class HuffmanEncoding {
+
+    // Recursive function to generate Huffman Codes
+    static void generateCodes(Node root, String str, Map<Character, String> huffmanCode) {
+        if (root == null)
+            return;
+
+        // If it's a leaf node
+        if (root.left == null && root.right == null) {
+            huffmanCode.put(root.ch, str);
+        }
+
+        generateCodes(root.left, str + "0", huffmanCode);
+        generateCodes(root.right, str + "1", huffmanCode);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the string to encode: ");
+        String text = sc.nextLine();
+
+        // Count frequency of each character
+        Map<Character, Integer> freq = new HashMap<>();
+        for (char ch : text.toCharArray()) {
+            freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+        }
+
+        // Create a priority queue (min-heap)
+        PriorityQueue<Node> pq = new PriorityQueue<>(new Compare());
+        for (Map.Entry<Character, Integer> entry : freq.entrySet()) {
+            pq.add(new Node(entry.getKey(), entry.getValue()));
+        }
+
+        // Build Huffman Tree
+        while (pq.size() != 1) {
+            Node left = pq.poll();
+            Node right = pq.poll();
+
+            Node sum = new Node('\0', left.freq + right.freq);
+            sum.left = left;
+            sum.right = right;
+
+            pq.add(sum);
+        }
+
+        Node root = pq.peek();
+
+        // Generate Huffman Codes
+        Map<Character, String> huffmanCode = new HashMap<>();
+        generateCodes(root, "", huffmanCode);
+
+        // Print Huffman Codes
+        System.out.println("\nHuffman Codes:");
+        for (Map.Entry<Character, String> entry : huffmanCode.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+
+        // Encode the input string
+        StringBuilder encoded = new StringBuilder();
+        for (char ch : text.toCharArray()) {
+            encoded.append(huffmanCode.get(ch));
+        }
+
+        System.out.println("\nEncoded string:\n" + encoded);
+        sc.close();
+    }
+}
+
+
+
+
+#Fractional Kanpsack
+import java.util.*;
+
+class Item {
+    double value;
+    double weight;
+
+    Item(double value, double weight) {
+        this.value = value;
+        this.weight = weight;
+    }
+}
+
+public class FractionalKnapsack {
+
+    // Comparator to sort items by value/weight ratio (descending)
+    static class ItemComparator implements Comparator<Item> {
+        public int compare(Item a, Item b) {
+            double r1 = a.value / a.weight;
+            double r2 = b.value / b.weight;
+            return Double.compare(r2, r1); // descending order
+        }
+    }
+
+    // Function to solve fractional knapsack
+    static double fractionalKnapsack(int n, double W, List<Item> items) {
+        // Sort items by value/weight ratio
+        Collections.sort(items, new ItemComparator());
+
+        double totalValue = 0.0;
+
+        for (Item item : items) {
+            if (item.weight <= W) {
+                // Take the whole item
+                W -= item.weight;
+                totalValue += item.value;
+            } else {
+                // Take fractional part
+                totalValue += item.value * (W / item.weight);
+                break; // Knapsack is full
+            }
+        }
+
+        return totalValue;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of items: ");
+        int n = sc.nextInt();
+
+        List<Item> items = new ArrayList<>();
+
+        System.out.println("Enter value and weight of each item:");
+        for (int i = 0; i < n; i++) {
+            double value = sc.nextDouble();
+            double weight = sc.nextDouble();
+            items.add(new Item(value, weight));
+        }
+
+        System.out.print("Enter capacity of knapsack: ");
+        double W = sc.nextDouble();
+
+        double maxValue = fractionalKnapsack(n, W, items);
+        System.out.println("Maximum value in the knapsack = " + maxValue);
+
+        sc.close();
+    }
+}
+
+
+
+
+#Zero one knapsack
+import java.util.*;
+
+public class Knapsack {
+
+    // Function to solve 0-1 Knapsack using DP (bottom-up)
+    static int knapsack(int W, int[] wt, int[] val, int n) {
+        int[][] dp = new int[n + 1][W + 1];
+
+        // Build table dp[][] in bottom-up manner
+        for (int i = 0; i <= n; i++) {
+            for (int w = 0; w <= W; w++) {
+                if (i == 0 || w == 0)
+                    dp[i][w] = 0; // Base case
+                else if (wt[i - 1] <= w)
+                    dp[i][w] = Math.max(val[i - 1] + dp[i - 1][w - wt[i - 1]], dp[i - 1][w]);
+                else
+                    dp[i][w] = dp[i - 1][w];
+            }
+        }
+
+        return dp[n][W];
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of items: ");
+        int n = sc.nextInt();
+
+        int[] val = new int[n];
+        int[] wt = new int[n];
+
+        System.out.println("Enter value and weight of each item:");
+        for (int i = 0; i < n; i++) {
+            val[i] = sc.nextInt();
+            wt[i] = sc.nextInt();
+        }
+
+        System.out.print("Enter capacity of knapsack: ");
+        int W = sc.nextInt();
+
+        int maxValue = knapsack(W, wt, val, n);
+        System.out.println("Maximum value in 0-1 Knapsack = " + maxValue);
+
+        sc.close();
+    }
+}
+
+
+
+
+
+#NQueen
+import java.util.*;
+
+public class NQueen{
+
+    // Function to print the board
+    static void printBoard(int[][] board, int N) {
+        for (int i = 0; i < N; i++) {
+            for (int j = 0; j < N; j++)
+                System.out.print(board[i][j] + " ");
+            System.out.println();
+        }
+    }
+
+    // Function to check if placing a queen at (row, col) is safe
+    static boolean isSafe(int[][] board, int row, int col, int N) {
+        // Check same column
+        for (int i = 0; i < row; i++)
+            if (board[i][col] == 1)
+                return false;
+
+        // Check upper-left diagonal
+        for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)
+            if (board[i][j] == 1)
+                return false;
+
+        // Check upper-right diagonal
+        for (int i = row - 1, j = col + 1; i >= 0 && j < N; i--, j++)
+            if (board[i][j] == 1)
+                return false;
+
+        return true;
+    }
+
+    // Backtracking function to place queens
+    static boolean solveNQueens(int[][] board, int row, int N) {
+        if (row >= N)
+            return true; // All queens placed
+
+        // Skip row if queen already placed
+        boolean queenPlaced = false;
+        for (int j = 0; j < N; j++) {
+            if (board[row][j] == 1) {
+                queenPlaced = true;
+                break;
+            }
+        }
+        if (queenPlaced)
+            return solveNQueens(board, row + 1, N);
+
+        for (int col = 0; col < N; col++) {
+            if (board[row][col] == 0 && isSafe(board, row, col, N)) {
+                board[row][col] = 1; // Place queen
+                if (solveNQueens(board, row + 1, N))
+                    return true;
+                board[row][col] = 0; // Backtrack
+            }
+        }
+        return false; // No valid position
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter size of board (N): ");
+        int N = sc.nextInt();
+
+        int[][] board = new int[N][N];
+
+        System.out.print("Enter position of first queen (row and column, 0-based index): ");
+        int firstRow = sc.nextInt();
+        int firstCol = sc.nextInt();
+
+        if (firstRow >= N || firstCol >= N || firstRow < 0 || firstCol < 0) {
+            System.out.println("Invalid position!");
+            sc.close();
+            return;
+        }
+
+        board[firstRow][firstCol] = 1; // Place first queen
+
+        // Solve the N-Queens problem
+        if (solveNQueens(board, 0, N)) {
+            System.out.println("\nN-Queens solution:");
+            printBoard(board, N);
+        } else {
+            System.out.println("No solution exists with the first queen at the given position.");
+        }
+
+        sc.close();
+    }
+}
+
+
+
+
+
+
+#CPP
+
+
+
+#Fabonacci
+#include <iostream>
+using namespace std;
+
+// Function 1: Fibonacci using iteration (clean version)
+void fibonacciIterative(int n) {
+    int n1 = 0, n2 = 1;
+
+    for (int i = 0; i < n; i++) {
+        if (i == 0) {
+            cout << n1 << " ";
+        } else if (i == 1) {
+            cout << n2 << " ";
+        } else {
+            int n3 = n1 + n2;
+            cout << n3 << " ";
+            n1 = n2;
+            n2 = n3;
+        }
+    }
+    cout << endl;
+}
+
+// Function 2: Fibonacci using recursion (unchanged)
+int fibonacciRecursive(int n) {
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fibonacciRecursive(n - 1) + fibonacciRecursive(n - 2);
+}
+
+// Function to print first n Fibonacci numbers using recursion
+void printFibonacciRecursive(int n) {
+    for (int i = 0; i < n; i++) {
+        cout << fibonacciRecursive(i) << " ";
+    }
+    cout << endl;
+}
+
+int main() {
+    int n;
+
+    cout << "Enter the number of Fibonacci elements: ";
+    cin >> n;
+
+    cout << "\nFibonacci Series (Iterative): ";
+    fibonacciIterative(n);
+
+    cout << "Fibonacci Series (Recursive): ";
+    printFibonacciRecursive(n);
+
+    return 0;
+}
+
+
+
+
+
+#Huffman
+import java.util.*;
+
+class Node {
+    char ch;
+    int freq;
+    Node left, right;
+
+    Node(char ch, int freq) {
+        this.ch = ch;
+        this.freq = freq;
+        this.left = null;
+        this.right = null;
+    }
+}
+
+class Compare implements Comparator<Node> {
+    public int compare(Node l, Node r) {
+        return l.freq - r.freq; // Min-heap based on frequency
+    }
+}
+
+public class HuffmanEncoding {
+
+    // Recursive function to generate Huffman Codes
+    static void generateCodes(Node root, String str, Map<Character, String> huffmanCode) {
+        if (root == null)
+            return;
+
+        // If it's a leaf node
+        if (root.left == null && root.right == null) {
+            huffmanCode.put(root.ch, str);
+        }
+
+        generateCodes(root.left, str + "0", huffmanCode);
+        generateCodes(root.right, str + "1", huffmanCode);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter the string to encode: ");
+        String text = sc.nextLine();
+
+        // Count frequency of each character
+        Map<Character, Integer> freq = new HashMap<>();
+        for (char ch : text.toCharArray()) {
+            freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+        }
+
+        // Create a priority queue (min-heap)
+        PriorityQueue<Node> pq = new PriorityQueue<>(new Compare());
+        for (Map.Entry<Character, Integer> entry : freq.entrySet()) {
+            pq.add(new Node(entry.getKey(), entry.getValue()));
+        }
+
+        // Build Huffman Tree
+        while (pq.size() != 1) {
+            Node left = pq.poll();
+            Node right = pq.poll();
+
+            Node sum = new Node('\0', left.freq + right.freq);
+            sum.left = left;
+            sum.right = right;
+
+            pq.add(sum);
+        }
+
+        Node root = pq.peek();
+
+        // Generate Huffman Codes
+        Map<Character, String> huffmanCode = new HashMap<>();
+        generateCodes(root, "", huffmanCode);
+
+        // Print Huffman Codes
+        System.out.println("\nHuffman Codes:");
+        for (Map.Entry<Character, String> entry : huffmanCode.entrySet()) {
+            System.out.println(entry.getKey() + " : " + entry.getValue());
+        }
+
+        // Encode the input string
+        StringBuilder encoded = new StringBuilder();
+        for (char ch : text.toCharArray()) {
+            encoded.append(huffmanCode.get(ch));
+        }
+
+        System.out.println("\nEncoded string:\n" + encoded);
+        sc.close();
+    }
+}
+
+
+
+
+
+
+#Fractional
+#include <iostream> 
+#include <vector> 
+#include <algorithm> 
+using namespace std; 
+// Structure to represent an item 
+struct Item { 
+double value; 
+double weight; 
+}; 
+// Comparator function to sort items by value/weight ratio 
+bool cmp(Item a, Item b) { 
+double r1 = a.value / a.weight; 
+double r2 = b.value / b.weight; 
+return r1 > r2; // Descending order 
+} 
+// Function to solve fractional knapsack 
+double fractionalKnapsack(int n, double W, vector<Item> &items) { 
+// Sort items by value/weight ratio 
+sort(items.begin(), items.end(), cmp); 
+double totalValue = 0.0; 
+for (int i = 0; i < n; i++) { 
+if (items[i].weight <= W) { 
+// Take whole item 
+W -= items[i].weight; 
+totalValue += items[i].value; 
+} else { 
+// Take fractional part 
+totalValue += items[i].value * (W / items[i].weight); 
+break; // Knapsack is full 
+} 
+} 
+return totalValue; 
+} 
+ 
+ 
+int main() { 
+    int n; 
+    double W; 
+    cout << "Enter number of items: "; 
+    cin >> n; 
+    vector<Item> items(n); 
+ 
+    cout << "Enter value and weight of each item:\n"; 
+    for (int i = 0; i < n; i++) { 
+        cin >> items[i].value >> items[i].weight; 
+    } 
+ 
+    cout << "Enter capacity of knapsack: "; 
+    cin >> W; 
+ 
+    double maxValue = fractionalKnapsack(n, W, items); 
+    cout << "Maximum value in the knapsack = " << maxValue << endl; 
+ 
+    return 0; 
+} 
+
+
+
+
+
+#zero_one
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int knapsack(int W, vector<int> &wt, vector<int> &val, int n) {
+    // Create DP table
+    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));
+
+    // Build table dp[][] in bottom-up manner
+    for (int i = 0; i <= n; i++) {
+        for (int w = 0; w <= W; w++) {
+            if (i == 0 || w == 0) {
+                dp[i][w] = 0;  // Base case
+            } 
+            else if (wt[i - 1] <= w) {
+                dp[i][w] = max(val[i - 1] + dp[i - 1][w - wt[i - 1]], dp[i - 1][w]);
+            } 
+            else {
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+
+    // dp[n][W] contains the maximum value
+    return dp[n][W];
+}
+
+int main() {
+    int n, W;
+    cout << "Enter number of items: ";
+    cin >> n;
+
+    vector<int> val(n), wt(n);
+    cout << "Enter value and weight of each item:\n";
+    for (int i = 0; i < n; i++)
+        cin >> val[i] >> wt[i];
+
+    cout << "Enter capacity of knapsack: ";
+    cin >> W;
+
+    int maxValue = knapsack(W, wt, val, n);
+    cout << "Maximum value in 0-1 Knapsack = " << maxValue << endl;
+
+    return 0;
+}
+
+
+
+
+
+#NQueen
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+// Function to print the board
+void printBoard(const vector<vector<int>>& board, int N) {
+    for (int i = 0; i < N; i++) {
+        for (int j = 0; j < N; j++)
+            cout << board[i][j] << " ";
+        cout << endl;
+    }
+}
+
+// Function to check if placing a queen at (row, col) is safe
+bool isSafe(const vector<vector<int>>& board, int row, int col, int N) {
+    // Check same column
+    for (int i = 0; i < row; i++)
+        if (board[i][col] == 1)
+            return false;
+
+    // Check upper-left diagonal
+    for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)
+        if (board[i][j] == 1)
+            return false;
+
+    // Check upper-right diagonal
+    for (int i = row - 1, j = col + 1; i >= 0 && j < N; i--, j++)
+        if (board[i][j] == 1)
+            return false;
+
+    return true;
+}
+
+// Backtracking function to place queens
+bool solveNQueens(vector<vector<int>>& board, int row, int N) {
+    if (row >= N)
+        return true; // All queens placed
+
+    // Skip row if queen already placed
+    if (find(board[row].begin(), board[row].end(), 1) != board[row].end())
+        return solveNQueens(board, row + 1, N);
+
+    for (int col = 0; col < N; col++) {
+        if (board[row][col] == 0 && isSafe(board, row, col, N)) {
+            board[row][col] = 1; // Place queen
+            if (solveNQueens(board, row + 1, N))
+                return true;
+            board[row][col] = 0; // Backtrack
+        }
+    }
+    return false; // No valid position
+}
+
+int main() {
+    int N;
+    cout << "Enter size of board (N): ";
+    cin >> N;
+
+    vector<vector<int>> board(N, vector<int>(N, 0));
+
+    int firstRow, firstCol;
+    cout << "Enter position of first queen (row and column, 0-based index): ";
+    cin >> firstRow >> firstCol;
+
+    if (firstRow >= N || firstCol >= N || firstRow < 0 || firstCol < 0) {
+        cout << "Invalid position!" << endl;
+        return 0;
+    }
+
+    board[firstRow][firstCol] = 1; // Place first queen
+
+    // Solve remaining queens starting from row 0
+    if (solveNQueens(board, 0, N)) {
+        cout << "\nN-Queens solution:\n";
+        printBoard(board, N);
+    } else {
+        cout << "No solution exists with the first queen at the given position." << endl;
+    }
+
+    return 0;
+}
+
+
