@@ -1,0 +1,122 @@
+Survey Report on Types of Blockchains and Their Real-Time Use Cases
+
+
+1. Introduction
+
+Blockchain is a decentralized and distributed digital ledger technology that records transactions securely and transparently across multiple computers. It eliminates the need for intermediaries and ensures data integrity using cryptographic techniques. Originally developed for Bitcoin, blockchain technology is now widely used in various sectors like finance, healthcare, supply chain, and government.
+
+
+
+2. Types of Blockchains
+
+Blockchain networks can be categorized into four main types based on access control and participation rights:
+
+2.1 Public Blockchain
+
+Definition: Open to everyone; anyone can join, read, write, and participate in the consensus process.
+
+Examples: Bitcoin, Ethereum.
+
+Features: Decentralized, transparent, and immutable.
+
+Use Cases:
+
+Cryptocurrency transactions (Bitcoin, Ethereum)
+
+Smart contracts
+
+Decentralized applications (DApps)
+
+2.2 Private Blockchain
+
+Definition: Controlled by a single organization; access is restricted to invited participants.
+
+Examples: Hyperledger Fabric, R3 Corda.
+
+Features: Permissioned network, higher speed, and privacy.
+
+Use Cases:
+
+Enterprise data management
+
+Supply chain tracking within a company
+
+Banking and financial operations
+
+2.3 Consortium (Federated) Blockchain
+
+Definition: Managed by a group of organizations rather than one entity.
+
+Examples: Energy Web Foundation, IBM Food Trust.
+
+Features: Semi-decentralized, shared control among trusted parties.
+
+Use Cases:
+
+Inter-bank transactions
+
+Collaborative supply chain management
+
+Government and industry networks
+
+2.4 Hybrid Blockchain
+
+Definition: Combines features of both public and private blockchains.
+
+Examples: Dragonchain, XinFin (XDC Network).
+
+Features: Public transparency with selective privacy.
+
+Use Cases:
+
+Healthcare data sharing
+
+Real estate record verification
+
+Cross-border trade systems
+
+
+
+
+3. Real-Time Use Cases of Blockchain Technology
+Industry	Use Case	Example
+Finance	Digital payments, smart contracts	Bitcoin, Ripple
+Healthcare	Secure patient data sharing	MedRec, BurstIQ
+Supply Chain	Product traceability	IBM Food Trust, VeChain
+Energy	Peer-to-peer energy trading	Power Ledger
+Government	Land registration, e-voting	Estonia e-Gov system
+Education	Certificate verification	Blockchain for Education (MIT)
+
+
+
+
+4. Benefits of Blockchain Technology
+
+Transparency: All participants can view verified transactions.
+
+Security: Data is encrypted and immutable.
+
+Efficiency: Reduces transaction time and cost by removing intermediaries.
+
+Traceability: Enables end-to-end tracking of goods and data.
+
+
+
+
+5. Challenges
+
+High energy consumption in some blockchains.
+
+Scalability and performance issues.
+
+Regulatory and legal uncertainty.
+
+Integration with legacy systems.
+
+
+
+
+
+6. Conclusion
+
+Blockchain technology has evolved beyond cryptocurrency and is transforming industries by improving transparency, trust, and efficiency. Each type of blockchain — public, private, consortium, and hybrid — has unique advantages suited for specific applications. With continuous innovation, blockchain will play a key role in shaping the future of digital ecosystems.

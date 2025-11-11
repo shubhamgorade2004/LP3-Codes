@@ -1,0 +1,105 @@
+K means - sales
+
+| Concept                   | Meaning                                        | Why it matters                                      |
+| ------------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| *Unsupervised learning* | No labels, algorithm groups data by similarity | Used when you don’t know categories beforehand      |
+| *Distance*              | Euclidean distance measures similarity         | K-Means uses distance → scaling ensures fairness    |
+| *Centroid*              | Average point (center) of a cluster            | Used to represent each cluster’s location           |
+| *Inertia*               | Total squared distance within clusters         | Measure of cluster tightness; smaller = better      |
+| *Elbow method*          | Graphical way to pick k                        | Find balance between accuracy and simplicity        |
+| *random_state / n_init* | Controls randomness and multiple runs          | Ensures stable, repeatable, best-quality clustering |
+
+“We cleaned and scaled numeric features, then used K-Means to cluster rows.
+We determined k with the elbow method by plotting inertia vs k.
+Scaling is essential because K-Means uses Euclidean distance.
+Finally, we assigned cluster labels and visualized them.”
+
+✅ R² Score (Coefficient of Determination) → measures accuracy (closer to 1 = better).
+✅ RMSE (Root Mean Square Error) → measures prediction error (lower = better).
+
+
+
+
+
+
+Uber
+
+| Concept                | Explanation                                                |
+| ---------------------- | ---------------------------------------------------------- |
+| *Dataset*            | Uber trip details (locations, time, passenger count, fare) |
+| *Target Variable*    | fare_amount                                              |
+| *Features Used*      | pickup & dropoff longitude/latitude, passenger_count       |
+| *Algorithms*         | Linear Regression, Random Forest                           |
+| *Train-Test Split*   | 80% training, 20% testing                                  |
+| *Evaluation Metrics* | R² score, RMSE                                             |
+| *Preprocessing*      | Datetime conversion, null removal, outlier filtering (IQR) |
+
+
+⿡ What is the objective?
+To predict Uber ride fare using regression models (Linear & Random Forest).
+
+⿢ Why outlier removal?
+Outliers distort model learning and reduce prediction accuracy.
+
+⿣ What is R² score?
+It measures how well the model explains variance — closer to 1 is better.
+
+⿤ Which model performed better? Why?
+Random Forest — because it captures non-linear relations and is robust to outliers.
+
+⿥ What is RMSE?
+Root Mean Square Error — measures average deviation between predicted and actual values. Lower RMSE = better performance.
+
+
+| Step | Process              | Technique Used           | Purpose                      |
+| ---- | -------------------- | ------------------------ | ---------------------------- |
+| 1    | Load dataset         | pandas                   | Data reading                 |
+| 2    | Clean missing values | dropna()               | Remove incomplete data       |
+| 3    | Outlier detection    | IQR method               | Remove extreme fares         |
+| 4    | Visualization        | seaborn boxplot, heatmap | Understand data patterns     |
+| 5    | Feature selection    | logical choice           | Choose meaningful predictors |
+| 6    | Split dataset        | train_test_split()     | Generalization testing       |
+| 7    | Train models         | Linear, Random Forest    | Learn patterns               |
+| 8    | Evaluate             | R², RMSE                 | Measure performance          |
+| 9    | Compare              | Both models              | Select better one            |
+
+
+
+
+
+KNN
+
+We predict diabetes (binary) using KNN, a distance-based classifier.
+We fix invalid zeros via imputation, split data, and evaluate with accuracy, precision, recall, F1, and a confusion matrix.
+K controls bias–variance; we compare k = 3,5,7 and pick the best.
+KNN needs feature scaling to make distances meaningful.
+In medical screening, we prioritize recall and F1 over raw accuracy. KNN code
+
+
+⚙ 1️⃣ Confusion Matrix
+🔹 Concept:
+
+A confusion matrix is a 2×2 table that shows how well the classification model performs on test data.
+It compares actual labels with predicted labels.
+
+	Predicted: No	Predicted: Yes
+Actual: No	TN (True Negative)	FP (False Positive)
+Actual: Yes	FN (False Negative)	TP (True Positive)
+💡 In your diabetes context:
+Term	Meaning
+True Positive (TP)	Model predicts diabetes, and patient actually has diabetes
+True Negative (TN)	Model predicts no diabetes, and patient actually doesn’t
+False Positive (FP)	Model predicts diabetes, but patient doesn’t have it (false alarm)
+False Negative (FN)	Model predicts no diabetes, but patient actually has it (missed case)
+
+
+
+| Metric                   | Meaning                                         | Goal                                |
+| ------------------------ | ----------------------------------------------- | ----------------------------------- |
+| *Accuracy*             | Overall performance                             | High but not the only goal          |
+| *Precision*            | How many predicted diabetics are real diabetics | High precision → fewer false alarms |
+| *Recall (Sensitivity)* | How many real diabetics detected                | High recall → fewer missed cases    |
+| *F1 Score*             | Balance between precision and recall            | Good for imbalanced data            |
+| *Confusion Matrix*     | Full performance summary                        | Visual clarity                      |
+
+

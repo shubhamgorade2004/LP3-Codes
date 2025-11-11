@@ -1,0 +1,311 @@
+#Uber
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score, mean_squared_error
+
+# Load the dataset
+data = pd.read_csv("uber.csv")
+
+# 1. Pre-process the dataset
+data["pickup_datetime"] = pd.to_datetime(data["pickup_datetime"], errors="coerce")
+
+# Check for missing values
+print("Missing values (before):")
+print(data.isnull().sum())
+
+# Handle missing values (drop rows with any nulls)
+data = data.dropna().reset_index(drop=True)
+
+print("\nMissing values (after dropna):")
+print(data.isnull().sum())
+
+# 2. Identify outliers (IQR method) for 'fare_amount'
+Q1 = data["fare_amount"].quantile(0.25)
+Q3 = data["fare_amount"].quantile(0.75)
+IQR = Q3 - Q1
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+print(f"\nFare IQR bounds: lower={lower_bound:.2f}, upper={upper_bound:.2f}")
+data_no_outliers = data[(data["fare_amount"] >= lower_bound) & (data["fare_amount"] <= upper_bound)].copy()
+print(f"Rows before outlier removal: {len(data)}, after: {len(data_no_outliers)}")
+
+# Plot fare boxplots (before & after)
+plt.figure(figsize=(10,4))
+plt.subplot(1,2,1)
+sns.boxplot(x=data["fare_amount"])
+plt.title('Fare Amount (original)')
+plt.subplot(1,2,2)
+sns.boxplot(x=data_no_outliers["fare_amount"])
+plt.title('Fare Amount (without outliers)')
+plt.tight_layout()
+plt.show()
+
+# 3. Check the correlation (numeric features only)
+corr_df = data_no_outliers.select_dtypes(include=[np.number]).corr()
+plt.figure(figsize=(8,6))
+sns.heatmap(corr_df, annot=True, fmt='.2f', cmap='coolwarm')
+plt.title('Correlation Matrix (numeric features)')
+plt.show()
+
+# 4. Implement linear regression and random forest regression models
+X = data_no_outliers[['pickup_longitude', 'pickup_latitude',
+                      'dropoff_longitude', 'dropoff_latitude',
+                      'passenger_count']].copy()
+y = data_no_outliers['fare_amount'].copy()
+
+# Split into train and test
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Linear Regression
+lr_model = LinearRegression()
+lr_model.fit(X_train, y_train)
+
+# Random Forest Regression
+rf_model = RandomForestRegressor(n_estimators=100, random_state=42)
+rf_model.fit(X_train, y_train)
+
+# 5. Evaluate the models
+y_pred_lr = lr_model.predict(X_test)
+y_pred_rf = rf_model.predict(X_test)
+
+r2_lr = r2_score(y_test, y_pred_lr)
+rmse_lr = np.sqrt(mean_squared_error(y_test, y_pred_lr))
+
+r2_rf = r2_score(y_test, y_pred_rf)
+rmse_rf = np.sqrt(mean_squared_error(y_test, y_pred_rf))
+
+print("\nModel results:")
+print(f"Linear Regression  -> R2: {r2_lr:.4f}   RMSE: {rmse_lr:.4f}")
+print(f"Random Forest      -> R2: {r2_rf:.4f}   RMSE: {rmse_rf:.4f}")
+
+
+
+
+
+#Diabetes
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load dataset
+data = pd.read_csv("diabetes.csv")
+print(data.head())
+
+# Check for null or missing values
+print("Missing values in dataset:")
+print(data.isnull().sum())
+
+# Replace zeros with mean for selected columns
+import numpy as np
+cols_to_replace = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
+for column in cols_to_replace:
+    # Replace 0 with NaN
+    data[column] = data[column].replace(0, np.nan)
+    # Fill NaN with column mean
+    data[column] = data[column].fillna(round(data[column].mean(skipna=True)))
+
+# Features and target
+X = data.iloc[:, :8]   # first 8 columns are features
+Y = data['Outcome']    # target column
+
+# Split data
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size=0.2, random_state=0)
+
+# Visualize outliers using boxplots
+plt.figure(figsize=(12, 6))
+sns.boxplot(data=data)
+plt.title("Outlier Detection using Boxplots")
+plt.show()
+
+# Identify outliers using IQR
+Q1 = data.quantile(0.25)
+Q3 = data.quantile(0.75)
+IQR = Q3 - Q1
+
+# Display count of outliers per column
+outliers = ((data < (Q1 - 1.5 * IQR)) | (data > (Q3 + 1.5 * IQR))).sum()
+print("\nNumber of Outliers per Feature:\n", outliers)
+
+# Initialize KNN
+knn = KNeighborsClassifier(n_neighbors=5)  # you can change k
+knn.fit(X_train, Y_train)
+
+# Predictions
+knn_pred = knn.predict(X_test)
+
+# Metrics
+cm = confusion_matrix(Y_test, knn_pred)
+accuracy = accuracy_score(Y_test, knn_pred)
+error_rate = 1 - accuracy
+precision = precision_score(Y_test, knn_pred)
+recall = recall_score(Y_test, knn_pred)
+f1 = f1_score(Y_test, knn_pred)
+
+# Print results
+print("Confusion Matrix:\n", cm)
+print("Accuracy Score:", accuracy)
+print("Error Rate:", error_rate)
+print("Precision Score:", precision)
+print("Recall Score:", recall)
+print("F1 Score:", f1)
+
+# ✅ Visual Confusion Matrix Added
+plt.figure(figsize=(6,5))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
+            xticklabels=['No Diabetes', 'Diabetes'],
+            yticklabels=['No Diabetes', 'Diabetes'])
+plt.xlabel('Predicted')
+plt.ylabel('Actual')
+plt.title('Confusion Matrix - KNN Model')
+plt.show()
+
+# Compare different K values
+accuracy_scores = []
+for k in [3, 5, 7]:
+    knn = KNeighborsClassifier(n_neighbors=k)
+    knn.fit(X_train, Y_train)
+    knn_pred = knn.predict(X_test)
+    acc = accuracy_score(Y_test, knn_pred)
+    accuracy_scores.append(acc)
+    print(f"K = {k} → Accuracy = {acc * 100:.2f}%")
+
+plt.plot([3, 5, 7], accuracy_scores, marker='o')
+plt.title("KNN Accuracy vs K Value")
+plt.xlabel("K Value")
+plt.ylabel("Accuracy")
+plt.grid(True)
+plt.show()
+
+
+
+
+
+#Curve
+import matplotlib.pyplot as plt
+import numpy as np
+
+def f(x):
+    return (x + 3)**2
+
+def grad_f(x):
+    return 2 * (x + 3)
+
+def gradient_descent(start_x=2, learning_rate=0.1, max_iter=50, tol=1e-6):
+    x = start_x
+    x_history = [x]
+    
+    for i in range(max_iter):
+        gradient = grad_f(x)
+        x_new = x - learning_rate * gradient
+        
+        x_history.append(x_new)
+        
+        if abs(x_new - x) < tol:
+            break
+        
+        x = x_new
+    
+    return x, f(x), x_history
+
+min_x, min_y, x_steps = gradient_descent()
+print("Local minima at x =", min_x)
+print("Minimum value y =", min_y)
+
+x_vals = np.linspace(-6, 2, 100)
+y_vals = f(x_vals)
+plt.plot(x_vals, y_vals, label='y = (x+3)^2')
+plt.scatter(x_steps, [f(x) for x in x_steps], color='red', label='Gradient Descent Steps')
+plt.title("Gradient Descent to find Local Minima")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.show()
+
+
+
+
+#sales
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.cluster import KMeans
+from sklearn.preprocessing import StandardScaler
+# (optional) from sklearn.decomposition import PCA
+
+# 1) Load data
+data = pd.read_csv("sales_data_sample.csv", encoding="ISO-8859-1")
+
+# 2) Quick peek
+print(data.head())
+
+# 3) Missing values report
+print("\nMissing values in the dataset:")
+print(data.isnull().sum())
+
+# 4) Select numeric features only (copy to avoid chained assignment warnings)
+features = data.select_dtypes(include=[np.number]).copy()
+
+# Optional: drop obviously non-informative IDs (uncomment if present)
+# features = features.drop(columns=["CustomerID", "OrderNumber"], errors="ignore")
+
+# 5) Handle missing values (numeric columns)
+features = features.fillna(features.mean(numeric_only=True))
+
+# 6) Scale features (very important for K-Means)
+scaler = StandardScaler()
+scaled_features = scaler.fit_transform(features)  # ndarray shape: (n_samples, n_features)
+
+# 7) Elbow method to choose k
+inertia = []
+K = range(1, 11)
+for k in K:
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
+    km.fit(scaled_features)
+    inertia.append(km.inertia_)
+
+plt.figure(figsize=(8, 5))
+plt.plot(K, inertia, marker="o")
+plt.title("Elbow Method for Optimal k")
+plt.xlabel("Number of Clusters (k)")
+plt.ylabel("Inertia (within-cluster SSE)")
+plt.xticks(list(K))
+plt.grid(True)
+plt.show()
+
+# 8) Pick k from the elbow (example: 3 — change based on your elbow)
+optimal_k = 3
+
+# 9) Fit final model and assign cluster labels
+kmeans = KMeans(n_clusters=optimal_k, random_state=42, n_init=10)
+labels = kmeans.fit_predict(scaled_features)
+data["Cluster"] = labels
+
+print("\nCluster counts:")
+print(data["Cluster"].value_counts().sort_index())
+
+# 10) (Optional) 2D visualization: uses first two standardized features
+# Better: reduce with PCA to 2D for clearer plots
+# pca = PCA(n_components=2, random_state=42)
+# points_2d = pca.fit_transform(scaled_features)
+points_2d = scaled_features[:, :2]
+
+plt.figure(figsize=(8, 5))
+plt.scatter(points_2d[:, 0], points_2d[:, 1], c=labels, cmap="viridis", s=25)
+plt.title(f"K-Means Clustering (k={optimal_k})")
+plt.xlabel("Component 1")
+plt.ylabel("Component 2")
+plt.colorbar(label="Cluster")
+plt.grid(True)
+plt.show()
